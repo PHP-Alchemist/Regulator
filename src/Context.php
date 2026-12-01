@@ -89,18 +89,18 @@ class Context implements \ArrayAccess
     public function offsetGet($name)
     {
         if (!$this->offsetExists($name)) {
-            throw new \InvalidArgumentException(sprintf('Fact "%s" is not defined.', $name));
+            throw new \InvalidArgumentException(\sprintf('Fact "%s" is not defined.', $name));
         }
 
         $value = $this->values[$name];
 
         // If the value is already frozen, or if it's not callable, or if it's protected, return the raw value
-        if (isset($this->frozen[$name]) || !\is_object($value) || $this->protected->contains($value) || !$this->isCallable($value)) {
+        if (isset($this->frozen[$name]) || !\is_object($value) || $this->protected->offsetExists($value) || !$this->isCallable($value)) {
             return $value;
         }
 
         // If this is a shared value, resolve, freeze, and return the result
-        if ($this->shared->contains($value)) {
+        if ($this->shared->offsetExists($value)) {
             $this->frozen[$name] = true;
             $this->raw[$name]    = $value;
 
@@ -125,7 +125,7 @@ class Context implements \ArrayAccess
     public function offsetSet($name, $value): void
     {
         if (isset($this->frozen[$name])) {
-            throw new \RuntimeException(sprintf('Cannot override frozen fact "%s".', $name));
+            throw new \RuntimeException(\sprintf('Cannot override frozen fact "%s".', $name));
         }
 
         $this->keys[$name]   = true;
@@ -143,8 +143,8 @@ class Context implements \ArrayAccess
             $value = $this->values[$name];
 
             if (\is_object($value)) {
-                $this->shared->detach($value);
-                $this->protected->detach($value);
+                $this->shared->offsetUnset($value);
+                $this->protected->offsetUnset($value);
             }
 
             unset($this->keys[$name], $this->values[$name], $this->frozen[$name], $this->raw[$name]);
@@ -167,7 +167,7 @@ class Context implements \ArrayAccess
             throw new \InvalidArgumentException('Value is not a Closure or invokable object.');
         }
 
-        $this->shared->attach($callable);
+        $this->shared->offsetSet($callable);
 
         return $callable;
     }
@@ -190,7 +190,7 @@ class Context implements \ArrayAccess
             throw new \InvalidArgumentException('Callable is not a Closure or invokable object.');
         }
 
-        $this->protected->attach($callable);
+        $this->protected->offsetSet($callable);
 
         return $callable;
     }
@@ -207,7 +207,7 @@ class Context implements \ArrayAccess
     public function raw($name)
     {
         if (!$this->offsetExists($name)) {
-            throw new \InvalidArgumentException(sprintf('Fact "%s" is not defined.', $name));
+            throw new \InvalidArgumentException(\sprintf('Fact "%s" is not defined.', $name));
         }
 
         if (isset($this->frozen[$name])) {

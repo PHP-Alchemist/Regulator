@@ -9,6 +9,15 @@ use Ruler\Value;
 
 class SetTest extends TestCase
 {
+    public function testObjectsAreDeduplicatedByIdentityRatherThanContents()
+    {
+        $first  = (object) ['price' => 49.95];
+        $second = clone $first;
+        $set    = new Set([$first, $first, $second]);
+
+        $this->assertSame([$first, $second], array_values($set->getValue()));
+    }
+
     public function testNonStringableObject()
     {
         $setExpected = [

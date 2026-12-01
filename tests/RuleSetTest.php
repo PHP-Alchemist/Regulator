@@ -10,6 +10,34 @@ use Ruler\Test\Fixtures\TrueProposition;
 
 class RuleSetTest extends TestCase
 {
+    public function testDuplicateRulesKeepTheirOrderAndClonedSetsAreIndependent()
+    {
+        $context = new Context();
+        $true    = new TrueProposition();
+        $calls   = [];
+        $first   = new Rule($true, function () use (&$calls) {
+            $calls[] = 'first';
+        });
+        $second = new Rule($true, function () use (&$calls) {
+            $calls[] = 'second';
+        });
+        $third = new Rule($true, function () use (&$calls) {
+            $calls[] = 'third';
+        });
+
+        $rules = new RuleSet([$first, $first, $second]);
+        $rules->addRule($first);
+        $copy = clone $rules;
+        $copy->addRule($third);
+
+        $rules->executeRules($context);
+        $this->assertSame(['first', 'second'], $calls);
+
+        $calls = [];
+        $copy->executeRules($context);
+        $this->assertSame(['first', 'second', 'third'], $calls);
+    }
+
     public function testRulesetCreationUpdateAndExecution()
     {
         $context = new Context();

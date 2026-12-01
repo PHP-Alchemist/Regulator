@@ -39,7 +39,8 @@ class Value
     public function __toString(): string
     {
         if (\is_object($this->value)) {
-            return spl_object_hash($this->value);
+            // Preserve the legacy object hash format used for set comparisons.
+            return \sprintf('%016x0000000000000000', spl_object_id($this->value));
         } else {
             return serialize($this->value);
         }

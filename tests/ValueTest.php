@@ -8,6 +8,25 @@ use Ruler\Value;
 
 class ValueTest extends TestCase
 {
+    public function testObjectStringificationPreservesIdentityAndLegacyFormat()
+    {
+        $object = (object) ['price' => 49.95];
+        $string = (string) new Value($object);
+
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{16}0000000000000000$/D', $string);
+        $this->assertSame(spl_object_id($object), hexdec(substr($string, 0, 16)));
+        $this->assertSame($string, (string) new Value($object));
+        $this->assertNotSame($string, (string) new Value(clone $object));
+    }
+
+    public function testScalarStringificationRetainsSerializedValues()
+    {
+        $this->assertSame('s:5:"hello";', (string) new Value('hello'));
+        $this->assertSame('i:42;', (string) new Value(42));
+        $this->assertSame('b:0;', (string) new Value(false));
+        $this->assertSame('N;', (string) new Value(null));
+    }
+
     public function testConstructor()
     {
         $valueString = 'technologic';
